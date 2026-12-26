@@ -11,14 +11,14 @@ plugins {
 
 android {
     namespace = "com.google.android.apps.googlecamera.fishfood"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.google.android.apps.googlecamera.fishfood"
-        minSdk = 26
-        targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        minSdk = 33
+        targetSdk = 36
+        versionCode = 16
+        versionName = "36"
     }
 
     buildTypes {
