@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "com.google.android.apps.googlecamera.fishfood"
-        minSdk = 31
+        minSdk = 26
         targetSdk = 36
         versionCode = 36
         versionName = "16"
