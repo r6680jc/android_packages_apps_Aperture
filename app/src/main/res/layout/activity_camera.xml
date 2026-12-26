@@ -17,8 +17,9 @@
         android:id="@+id/viewFinder"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginTop="@android:dimen/status_bar_height"
         android:soundEffectsEnabled="false"
-        app:layout_constraintBottom_toTopOf="@+id/secondaryBottomBarLayout"
+        app:layout_constraintBottom_toTopOf="@+id/cameraModeSelectorLayout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -37,8 +38,8 @@
 
     <ImageView
         android:id="@+id/viewFinderFocus"
-        android:layout_width="75dp"
-        android:layout_height="75dp"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
         android:src="@drawable/camera_focus_circle"
         android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="@+id/viewFinder"
@@ -75,7 +76,7 @@
         android:layout_marginBottom="12dp"
         android:visibility="gone"
         app:layout_constraintStart_toStartOf="@+id/viewFinder"
-        app:layout_constraintTop_toTopOf="@+id/viewFinder" />
+        app:layout_constraintTop_toBottomOf="@+id/secondaryBottomBarLayout" />
 
     <org.lineageos.aperture.ui.views.CountDownView
         android:id="@+id/countDownView"
@@ -85,14 +86,15 @@
         app:layout_constraintBottom_toBottomOf="@+id/viewFinder"
         app:layout_constraintEnd_toEndOf="@+id/viewFinder"
         app:layout_constraintStart_toStartOf="@+id/viewFinder"
-        app:layout_constraintTop_toTopOf="@+id/viewFinder" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <org.lineageos.aperture.ui.views.HorizontalSlider
         android:id="@+id/zoomLevel"
         android:layout_width="250dp"
         android:layout_height="32dp"
+        android:layout_marginBottom="8dp"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/viewFinder"
+        app:layout_constraintBottom_toTopOf="@+id/primaryBarLayout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:thumbColor="@android:color/white"
@@ -118,15 +120,76 @@
         app:trackColorGradientEnd="#242424"
         app:trackColorGradientStart="#8d9299" />
 
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/secondaryBottomBarLayout"
+        android:background="#2F000000"
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/viewFinder">
+
+        <com.google.android.material.divider.MaterialDivider
+            android:background="@android:color/transparent"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <ImageButton
+            android:id="@+id/proButton"
+            style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+            android:layout_marginStart="40dp"
+            android:contentDescription="@string/pro_button_description"
+            android:scaleType="fitXY"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_pro_button" />
+
+        <ImageButton
+            android:id="@+id/googleLensButton"
+            style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+            android:layout_marginStart="40dp"
+            android:contentDescription="@string/google_lens_button_description"
+            android:src="@drawable/ic_google_lens"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@android:color/white" />
+
+        <org.lineageos.aperture.ui.views.LensSelectorLayout
+            android:id="@+id/lensSelectorLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
+            android:id="@+id/flashButton"
+            style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+            android:layout_marginEnd="40dp"
+            android:contentDescription="@string/flash_button_description"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_flash_off" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
     <HorizontalScrollView
         android:id="@+id/secondaryTopBarLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#99000000"
+        android:background="#2F000000"
         android:fillViewport="true"
         android:scrollbars="none"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/secondaryBottomBarLayout"
+        app:layout_constraintBottom_toTopOf="@+id/primaryBarLayout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
@@ -134,7 +197,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="top|center"
-            android:paddingVertical="8dp">
+            android:paddingVertical="4dp">
 
             <!-- Cannot mess with fixed padding from here because of insets -->
             <Space
@@ -208,77 +271,20 @@
     </HorizontalScrollView>
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/secondaryBottomBarLayout"
-        android:layout_width="0dp"
-        android:layout_height="72dp"
-        app:layout_constraintBottom_toTopOf="@+id/primaryBarLayout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <com.google.android.material.divider.MaterialDivider
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <ImageButton
-            android:id="@+id/proButton"
-            style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
-            android:layout_marginStart="40dp"
-            android:contentDescription="@string/pro_button_description"
-            android:scaleType="fitXY"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_pro_button" />
-
-        <ImageButton
-            android:id="@+id/googleLensButton"
-            style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
-            android:layout_marginStart="40dp"
-            android:contentDescription="@string/google_lens_button_description"
-            android:src="@drawable/ic_google_lens"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@android:color/white" />
-
-        <org.lineageos.aperture.ui.views.LensSelectorLayout
-            android:id="@+id/lensSelectorLayout"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageButton
-            android:id="@+id/flashButton"
-            style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
-            android:layout_marginEnd="40dp"
-            android:contentDescription="@string/flash_button_description"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_flash_off" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/primaryBarLayout"
+        android:background="#2F000000"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:paddingTop="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="4dp"
         app:layout_constraintBottom_toTopOf="@+id/cameraModeSelectorLayout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <ImageButton
             android:id="@+id/shutterButton"
-            android:layout_width="75dp"
-            android:layout_height="75dp"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
             android:background="@null"
             android:contentDescription="@string/shutter_button_description"
             android:soundEffectsEnabled="false"
