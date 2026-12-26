@@ -172,7 +172,7 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
     private val previewBlurView by lazy { findViewById<PreviewBlurView>(R.id.previewBlurView) }
     private val proButton by lazy { findViewById<ImageButton>(R.id.proButton) }
     private val screenFlashView by lazy { findViewById<ScreenFlashView>(R.id.screenFlashView) }
-    private val secondaryBottomBarLayout by lazy { findViewById<ConstraintLayout>(R.id.secondaryBottomBarLayout) }
+    private val primaryBarLayout by lazy { findViewById<ConstraintLayout>(R.id.primaryBarLayout) }
     private val secondaryTopBarLayout by lazy { findViewById<HorizontalScrollView>(R.id.secondaryTopBarLayout) }
     private val settingsButton by lazy { findViewById<Button>(R.id.settingsButton) }
     private val shutterButton by lazy { findViewById<ImageButton>(R.id.shutterButton) }
@@ -294,9 +294,9 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
 
     private val forceTorchSnackbar by lazy {
         Snackbar.make(
-            secondaryBottomBarLayout, R.string.force_torch_help, Snackbar.LENGTH_INDEFINITE
+            primaryBarLayout, R.string.force_torch_help, Snackbar.LENGTH_INDEFINITE
         )
-            .setAnchorView(secondaryBottomBarLayout)
+            .setAnchorView(primaryBarLayout)
             .setAction(android.R.string.ok) {
                 viewModel.setForceModeHelpShown(true)
             }
@@ -1048,11 +1048,11 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
             viewModel.thermalStatus.collectLatest { thermalStatus ->
                 val showSnackBar = { stringId: Int ->
                     Snackbar.make(
-                        secondaryBottomBarLayout,
+                        primaryBarLayout,
                         stringId,
                         Snackbar.LENGTH_INDEFINITE
                     )
-                        .setAnchorView(secondaryBottomBarLayout)
+                        .setAnchorView(primaryBarLayout)
                         .setAction(android.R.string.ok) {
                             // Do nothing
                         }
