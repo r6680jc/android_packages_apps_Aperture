@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         applicationId = "org.lineageos.aperture"
-        minSdk = 31
+        minSdk = 26
         targetSdk = 36
         versionCode = 36
         versionName = "16"
