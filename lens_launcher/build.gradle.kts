@@ -53,4 +53,9 @@ android {
             jvmTarget.set(JvmTarget.JVM_17)
         }
     }
+    packaging {
+        dex {
+            useLegacyPackaging = false
+        }
+    }
 }
