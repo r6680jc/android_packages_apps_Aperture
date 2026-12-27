@@ -413,6 +413,13 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
         // Setup window insets
         ViewCompat.setOnApplyWindowInsetsListener(mainLayout) { _, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val topInsets = windowInsets.getInsetsIgnoringVisibility(
+                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+
+            viewFinder.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = topInsets.top
+            }
 
             cameraModeSelectorLayout.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 bottomMargin = insets.bottom
