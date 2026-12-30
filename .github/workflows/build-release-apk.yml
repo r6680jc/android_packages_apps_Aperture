@@ -1,4 +1,4 @@
-name: Build Aperture Release unsigned APK
+name: Build Aperture Release Unsigned APK
 
 on:
   workflow_dispatch:
