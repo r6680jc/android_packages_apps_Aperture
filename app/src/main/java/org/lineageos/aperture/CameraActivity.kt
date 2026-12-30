@@ -1630,7 +1630,13 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
         // Wait for camera to be ready
         lifecycleScope.launch {
             viewModel.cameraController.initializationFuture.await()
-            viewModel.cameraController.flashMode = viewModel.flashMode.value
+
+            val currentFlashMode = viewModel.flashMode.value
+            if (currentFlashMode != FlashMode.SCREEN ||
+                cameraConfiguration.camera.cameraFacing == CameraFacing.FRONT
+            ) {
+                viewModel.cameraController.flashMode = currentFlashMode
+            }
 
             val camera2CameraControl = viewModel.cameraController.camera2CameraControl ?: run {
                 Log.wtf(LOG_TAG, "Camera2CameraControl not available even with camera ready?")
