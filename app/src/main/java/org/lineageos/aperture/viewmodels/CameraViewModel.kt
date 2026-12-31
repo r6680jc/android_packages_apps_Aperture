@@ -21,7 +21,6 @@ import androidx.camera.core.AspectRatio
 import androidx.camera.core.ExperimentalZeroShutterLag
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
-import androidx.camera.core.TorchState
 import androidx.camera.extensions.ExtensionMode
 import androidx.camera.video.Quality
 import androidx.camera.video.Recording
@@ -1033,11 +1032,6 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
 
         cameraState.value = CameraState.TAKING_PHOTO
 
-        val autoTorch = !forceTorch.value && flashMode.value == FlashMode.ON
-        if (autoTorch) {
-            forceTorch.value = true
-        }
-
         val photoOutputStream = if (inSingleCaptureMode.value) {
             ByteArrayOutputStream(SINGLE_CAPTURE_PHOTO_BUFFER_INITIAL_SIZE_BYTES)
         } else {
@@ -1090,10 +1084,6 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
             }
 
             override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                if (autoTorch) {
-                    forceTorch.value = false
-                }
-
                 Log.d(
                     LOG_TAG,
                     "Photo capture succeeded: ${output.savedUri} format = ${output.imageFormat}"
@@ -1125,10 +1115,6 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
             }
 
             override fun onError(exc: ImageCaptureException) {
-                if (autoTorch) {
-                    forceTorch.value = false
-                }
-
                 emitEvent(Event.PhotoCaptureStatus.Error(exc))
 
                 Log.e(LOG_TAG, "Photo capture failed", exc)
@@ -1136,42 +1122,36 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
             }
         }
 
-        viewModelScope.launch {
-            if (autoTorch) {
-                cameraController.torchState.asFlow().first { it == TorchState.ON }
-            }
+        when (imageOutputFormat) {
+            ImageCapture.OUTPUT_FORMAT_RAW_JPEG -> {
+                // Create output options object which contains raw file + metadata
+                val rawOutputOptions = StorageUtils.getPhotoMediaStoreOutputOptions(
+                    applicationContext.contentResolver,
+                    ImageCapture.Metadata().apply {
+                        if (!inSingleCaptureMode.value) {
+                            location = this@CameraViewModel.location.value
+                        }
+                        if (cameraFacing.value == CameraFacing.FRONT) {
+                            isReversedHorizontal = preferencesRepository.photoFfcMirror.value
+                        }
+                    },
+                    "image/x-adobe-dng",
+                    timestamp,
+                )
 
-            when (imageOutputFormat) {
-                ImageCapture.OUTPUT_FORMAT_RAW_JPEG -> {
-                    // Create output options object which contains raw file + metadata
-                    val rawOutputOptions = StorageUtils.getPhotoMediaStoreOutputOptions(
-                        applicationContext.contentResolver,
-                        ImageCapture.Metadata().apply {
-                            if (!inSingleCaptureMode.value) {
-                                location = this@CameraViewModel.location.value
-                            }
-                            if (cameraFacing.value == CameraFacing.FRONT) {
-                                isReversedHorizontal = preferencesRepository.photoFfcMirror.value
-                            }
-                        },
-                        "image/x-adobe-dng",
-                        timestamp,
-                    )
-    
-                    cameraController.takePicture(
-                        rawOutputOptions,
-                        outputOptions,
-                        ContextCompat.getMainExecutor(applicationContext),
-                        onImageSavedCallback,
-                    )
-                }
-    
-                else -> cameraController.takePicture(
+                cameraController.takePicture(
+                    rawOutputOptions,
                     outputOptions,
                     ContextCompat.getMainExecutor(applicationContext),
                     onImageSavedCallback,
                 )
             }
+
+            else -> cameraController.takePicture(
+                outputOptions,
+                ContextCompat.getMainExecutor(applicationContext),
+                onImageSavedCallback,
+            )
         }
     }
 
