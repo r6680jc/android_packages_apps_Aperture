@@ -156,8 +156,6 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
 
                 updatePadding(
                     bottom = insets.bottom,
-                    left = insets.left,
-                    right = insets.right,
                 )
 
                 windowInsets
