@@ -69,6 +69,17 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
             setDisplayHomeAsUpEnabled(true)
             setDisplayShowHomeEnabled(true)
         }
+
+        ViewCompat.setOnApplyWindowInsetsListener(appBarLayout.getChildAt(0)) { v, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.updatePadding(
+                left = insets.left,
+                right = insets.right,
+            )
+            windowInsets
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
@@ -139,7 +150,9 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
             isVerticalScrollBarEnabled = false
 
             ViewCompat.setOnApplyWindowInsetsListener(this) { _, windowInsets ->
-                val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
 
                 updatePadding(
                     bottom = insets.bottom,
