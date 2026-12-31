@@ -70,7 +70,7 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
             setDisplayShowHomeEnabled(true)
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(appBarLayout.getChildAt(0)) { v, windowInsets ->
+        ViewCompat.setOnApplyWindowInsetsListener(coordinatorLayout) { v, windowInsets ->
             val insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
