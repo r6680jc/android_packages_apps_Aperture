@@ -102,6 +102,9 @@ class IslandView @JvmOverloads constructor(
         layoutInflater.inflate(R.layout.island_view, this)
 
         itemsRecyclerView.adapter = adapter
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updateRotationTranslation()
+        }
     }
 
     fun setItems(items: List<IslandItem>) {
@@ -181,22 +184,23 @@ class IslandView @JvmOverloads constructor(
         }
 
         rotation = compensationValue
+        updateRotationTranslation()
+    }
 
-        measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-
+    private fun updateRotationTranslation() {
         translationX = when (screenRotation) {
             Rotation.ROTATION_0,
             Rotation.ROTATION_180 -> 0F
 
-            Rotation.ROTATION_90 -> -((measuredWidth - measuredHeight) / 2).toFloat()
-            Rotation.ROTATION_270 -> ((measuredWidth - measuredHeight) / 2).toFloat()
+            Rotation.ROTATION_90 -> -((width - height) / 2f)
+            Rotation.ROTATION_270 -> ((width - height) / 2f)
         }
         translationY = when (screenRotation) {
             Rotation.ROTATION_0,
             Rotation.ROTATION_180 -> 0F
 
             Rotation.ROTATION_90,
-            Rotation.ROTATION_270 -> -((measuredHeight - measuredWidth) / 2).toFloat()
+            Rotation.ROTATION_270 -> -((height - width) / 2f)
         }
     }
 }
