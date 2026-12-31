@@ -21,6 +21,7 @@ import androidx.camera.core.AspectRatio
 import androidx.camera.core.ExperimentalZeroShutterLag
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.TorchState
 import androidx.camera.extensions.ExtensionMode
 import androidx.camera.video.Quality
 import androidx.camera.video.Recording
@@ -326,12 +327,21 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
      * The current list of supported [FlashMode]s.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val supportedFlashModes = cameraConfiguration
-        .mapLatest { cameraConfiguration ->
-            cameraConfiguration.cameraMode.supportedFlashModes.intersect(
-                cameraConfiguration.camera.supportedFlashModes
+    val supportedFlashModes = cameraConfiguration.mapLatest {
+        cameraConfiguration ->
+        val flashModes = cameraConfiguration.cameraMode.supportedFlashModes.intersect(
+            cameraConfiguration.camera.supportedFlashModes
             ) - FlashMode.AUTO
+
+            if (cameraConfiguration.cameraMode == CameraMode.PHOTO &&
+                FlashMode.TORCH in cameraConfiguration.camera.supportedFlashModes) {
+                flashModes + FlashMode.TORCH
+            }
+            else {
+                flashModes
+            }
         }
+
         .flowOn(Dispatchers.IO)
         .stateIn(
             viewModelScope,
@@ -339,10 +349,7 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
             initialValue = setOf()
         )
 
-    /**
-     * Whether force torch mode should be enabled.
-     */
-    private val forceTorch = MutableStateFlow(false)
+    private val frontPhotoFlashMode = MutableStateFlow(FlashMode.OFF)
 
     /**
      * Whether QR torch mode should be enabled.
@@ -355,11 +362,16 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
     private val wantedFlashMode = combine(
         cameraConfiguration,
         preferencesRepository.photoFlashMode,
+        frontPhotoFlashMode,
         preferencesRepository.videoFlashMode,
         qrFlashMode,
-    ) { cameraConfiguration, photoFlashMode, videoFlashMode, qrFlashMode ->
+    ) { cameraConfiguration, photoFlashMode, frontPhotoFlashMode, videoFlashMode, qrFlashMode ->
         when (cameraConfiguration.cameraMode) {
-            CameraMode.PHOTO -> photoFlashMode
+            CameraMode.PHOTO -> if (cameraConfiguration.camera.cameraFacing == CameraFacing.FRONT) {
+                frontPhotoFlashMode
+            } else {
+                photoFlashMode
+            }
             CameraMode.VIDEO -> videoFlashMode
             CameraMode.QR -> qrFlashMode
         }
@@ -377,19 +389,8 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
     val flashMode = combine(
         supportedFlashModes,
         wantedFlashMode,
-        forceTorch,
-        cameraConfiguration,
-    ) { supportedFlashModes, wantedFlashMode, forceTorch, cameraConfiguration ->
-        val flashMode = wantedFlashMode.takeIf { it in supportedFlashModes } ?: FlashMode.OFF
-
-        val shouldForceTorch = forceTorch
-                && cameraConfiguration.cameraMode == CameraMode.PHOTO
-                && FlashMode.TORCH in cameraConfiguration.camera.supportedFlashModes
-
-        when (shouldForceTorch) {
-            true -> FlashMode.TORCH
-            false -> flashMode
-        }
+    ) { supportedFlashModes, wantedFlashMode ->
+        wantedFlashMode.takeIf { it in supportedFlashModes } ?: FlashMode.OFF
     }
         .flowOn(Dispatchers.IO)
         .stateIn(
@@ -925,7 +926,13 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
     init {
         viewModelScope.launch {
             launch {
+                var prevFlashMode = FlashMode.OFF
                 flashMode.collectLatest { flashMode ->
+                    if (prevFlashMode == FlashMode.TORCH && flashMode != FlashMode.TORCH) {
+                        cameraController.enableTorch(false)
+                        cameraController.torchState.asFlow().first { it == TorchState.OFF }
+                    }
+                    prevFlashMode = flashMode
                     cameraController.flashMode = flashMode
                 }
             }
@@ -1315,46 +1322,15 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
     fun cycleFlashMode(forceTorch: Boolean): Boolean {
         val cameraConfiguration = _cameraConfiguration.value ?: return false
 
-        // Long-press is supported only on photo mode and if torch mode is available
-        val forceTorchAvailable = cameraConfiguration.cameraMode == CameraMode.PHOTO
-                && cameraConfiguration.camera.supportedFlashModes.contains(FlashMode.TORCH)
-        if (forceTorch && !forceTorchAvailable) {
-            this.forceTorch.value = false
-
-            return false
-        }
-
-        when (forceTorch) {
-            true -> {
-                this.forceTorch.value = this.forceTorch.value.not()
-            }
-
-            else -> when (this.forceTorch.value) {
-                true -> {
-                    // Just disable torch mode
-                    this.forceTorch.value = false
-                }
-
-                false -> supportedFlashModes.value.toList().next(flashMode.value)?.let {
-                    when (cameraConfiguration.cameraMode) {
-                        CameraMode.PHOTO -> preferencesRepository.photoFlashMode.value = it
-                        CameraMode.VIDEO -> preferencesRepository.videoFlashMode.value = it
-                        CameraMode.QR -> qrFlashMode.value = it
-                    }
-                }
+        if (forceTorch) return false
+        supportedFlashModes.value.toList().next(flashMode.value)?.let { nextMode ->
+            when (cameraConfiguration.cameraMode) {
+                CameraMode.PHOTO -> if (cameraConfiguration.camera.cameraFacing == CameraFacing.FRONT)
+                    frontPhotoFlashMode.value = nextMode else preferencesRepository.photoFlashMode.value = nextMode
+                CameraMode.VIDEO -> preferencesRepository.videoFlashMode.value = nextMode
+                CameraMode.QR -> qrFlashMode.value = nextMode
             }
         }
-
-        // Check if we should show the force torch suggestion
-        if (!preferencesRepository.forceTorchHelpShown.value) {
-            if (forceTorch) {
-                // The user figured it out by themself
-                preferencesRepository.forceTorchHelpShown.value = true
-            } else {
-                emitEvent(Event.ShowForceTorchHelp)
-            }
-        }
-
         return true
     }
 
